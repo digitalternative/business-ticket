@@ -138,7 +138,7 @@ export default function App() {
       </header>
 
       <main className={tab === 'buy' ? 'no-nav' : ''}>
-        {tab === 'home' && <Home user={user} stationsSrc={stationsSrc} history={history} onNew={startNew} onRebuy={startNew} />}
+        {tab === 'home' && <Home user={user} stationsSrc={stationsSrc} history={history} onNew={startNew} onRebuy={startNew} onRemove={(key) => setHistory((hs) => hs.filter((x) => x.key !== key))} />}
         {tab === 'buy' && (
           <Buy draft={draft} setDraft={setDraft} step={step} setStep={setStep} onOrdered={ordered} onCancel={() => setTab('home')} requireLogin={requireLogin} user={user} />
         )}
@@ -236,7 +236,7 @@ function Login({ onCancel, onDone }) {
 }
 
 /* ---------------- Accueil ---------------- */
-function Home({ user, stationsSrc, history, onNew, onRebuy }) {
+function Home({ user, stationsSrc, history, onNew, onRebuy, onRemove }) {
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   return (
@@ -256,15 +256,18 @@ function Home({ user, stationsSrc, history, onNew, onRebuy }) {
       <h2>Trajets récents</h2>
       {history.length === 0 && <p className="muted">Vos trajets apparaîtront ici pour les racheter en un geste.</p>}
       {history.map((h) => (
-        <button key={h.key} className="card row" onClick={() => onRebuy(h)}>
-          <div>
+        <div key={h.key} className="card row recent">
+          <button className="recent-main" onClick={() => onRebuy(h)}>
+            <div>
             <div className="route">{h.from} → {h.to}</div>
             <div className="muted small">
               {h.firstClass ? '1re' : '2e'} · {PERIODS.find((p) => p.id === h.period)?.label}{h.trainPlus ? ' · Train+' : ''} · {h.travellers.map((t) => t.firstName).join(', ')}
             </div>
-          </div>
-          <span className="pill">Racheter aujourd'hui</span>
-        </button>
+            </div>
+            <span className="pill">Racheter aujourd'hui</span>
+          </button>
+          <button className="recent-del" aria-label={`Supprimer le trajet ${h.from} → ${h.to}`} title="Supprimer de l'historique" onClick={() => onRemove(h.key)}>×</button>
+        </div>
       ))}
     </div>
   )

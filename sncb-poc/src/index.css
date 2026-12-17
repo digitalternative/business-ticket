@@ -238,3 +238,9 @@ input.invalid { border-color: #c8492b !important; }
 .ticket-id span { font-size: 13px; color: var(--muted, #666); }
 .aztec { background: #fff; padding: 18px; border-radius: 12px; align-self: center; width: min(78vw, 320px); box-shadow: 0 0 0 1px var(--line); }
 .aztec img { display: block; width: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
+
+/* Trajets récents : racheter ou supprimer */
+.card.recent { padding: 0; gap: 0; align-items: stretch; }
+.recent-main { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; padding: 14px 4px 14px 16px; min-width: 0; }
+.recent-del { width: 44px; flex: none; font-size: 22px; line-height: 1; color: var(--muted, #888); border-left: 1px solid var(--line); }
+.recent-del:hover, .recent-del:active { color: #c62828; }
