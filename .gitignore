@@ -1,9 +1,9 @@
 node_modules/
 dist/
 .toolchain/
-sncb-poc/android/local.properties
-sncb-poc/android/.gradle/
-sncb-poc/android/build/
-sncb-poc/android/app/build/
-sncb-poc/android/capacitor-cordova-android-plugins/build/
+app/android/local.properties
+app/android/.gradle/
+app/android/build/
+app/android/app/build/
+app/android/capacitor-cordova-android-plugins/build/
 *.apk

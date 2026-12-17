@@ -1,5 +1,5 @@
 {
-  "appId": "poc.billetspro.business",
+  "appId": "be.digitalternative.billetspro",
   "appName": "Billets Pro",
   "webDir": "dist"
 }

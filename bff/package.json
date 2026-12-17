@@ -1,7 +1,7 @@
 {
   "name": "billets-pro-bff",
-  "version": "1.0.0",
-  "description": "",
+  "version": "0.1.0",
+  "description": "BFF Billets Pro : API JSON au-dessus du portail Business SNCB",
   "main": "index.js",
   "scripts": {
     "test": "node --test",

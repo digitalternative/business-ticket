@@ -1,5 +1,5 @@
 {"version":"0.0.1","configurations":[
- {"name":"sncb-poc","runtimeExecutable":"npx","runtimeArgs":["vite","sncb-poc","--port","5179","--strictPort"],"port":5179},
+ {"name":"app","runtimeExecutable":"npx","runtimeArgs":["vite","app","--port","5179","--strictPort"],"port":5179},
  {"name":"bff-mock","runtimeExecutable":"env","runtimeArgs":["BFF_MOCK=1","PORT=8787","node","bff/server.js"],"port":8787},
  {"name":"bff-portail","runtimeExecutable":"env","runtimeArgs":["PORT=8787","node","bff/server.js"],"port":8787}
 ]}

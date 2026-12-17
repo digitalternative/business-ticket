@@ -1,4 +1,4 @@
-package poc.billetspro.business;
+package be.digitalternative.billetspro;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

@@ -1,4 +1,4 @@
-// Données simulées pour le POC.
+// Données de référence (contrat, produits, gares de secours).
 // Contrat, libellés et codes produits relevés sur le portail B2B (étape « Choix produit »).
 // Gares : chargées depuis l'API publique iRail (mêmes codes UIC que le portail), liste locale en secours.
 

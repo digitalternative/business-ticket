@@ -1,4 +1,4 @@
-package poc.billetspro.business;
+package be.digitalternative.billetspro;
 
 import android.app.KeyguardManager;
 import android.content.Context;

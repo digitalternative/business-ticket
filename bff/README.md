@@ -29,7 +29,7 @@ Toutes les routes sauf `health` et `login` demandent `Authorization: Bearer <tok
 | `POST /api/basket` | ajoute une ligne **par voyageur** ; renvoie `{added, failed, basket}` | page Critères : postback livraison PDF (`…DeliveryMethod$0`) puis bouton `AddOrUpdateToShoppingBasketButton` |
 | `DELETE /api/basket/:guid` | retire une ligne | `HiddenDeleteItemsType=DeleteOrderLines` + `HiddenOrderlineGuid` + `DeleteItemsButton` |
 | `POST /api/checkout/prepare` | valide l'étape Livraison, renvoie le récapitulatif de l'étape Confirmation (cases à cocher, libellé du bouton final, total) — rien n'est commandé | `/fr/b2b/Buy/ShoppingBasket/Delivery` → `SaveAndNextBtn` |
-| `POST /api/checkout/confirm` `{confirm: true, accepted: [...]}` | **commande réelle** : clique le bouton final détecté | bouton détecté par libellé (Confirmer / Commander / Valider…) ; structure journalisée (noms seulement) |
+| `POST /api/checkout/confirm` `{confirm: true, accepted: [...], password, customerReference}` | **commande réelle** | validation AJAX du portail (voir « Validation finale ») |
 | `GET /api/tickets?from=&to=` | commandes E-Ticketing (90 j par défaut) avec leurs billets | `/fr/b2b/Reporting/CtolSalesOverview` : recherche (tous les contrats), puis un clic « détail » (bouton image `.x/.y`) par commande |
 | `GET /api/tickets/:id/pdf` | PDF du billet, relayé par le BFF (l'URL du portail n'est jamais exposée) | `/Handler/TicketDownload.ashx` |
 
@@ -42,15 +42,13 @@ Toutes les routes sauf `health` et `login` demandent `Authorization: Bearer <tok
 Les gares sont les identifiants du portail (`"01"` + code UIC iRail sans son premier `0`). Le BFF
 vérifie qu'elles figurent dans la liste autorisée du produit (`$b2bAutocompleteAllowedDepartureStations`).
 
-## Ce qui a été vérifié sur le vrai portail (15/12/2026)
-- Recherche d'employé, postback de livraison PDF, **ajout au panier**, lecture du panier et **suppression** :
-  testés avec exactement ces requêtes (depuis une session ouverte dans Chrome), puis panier remis à 0.
-- Page de connexion : le client la récupère et la reconnaît ; sans session, le BFF renvoie bien 401.
-- Commandes E-Ticketing : recherche, détail et téléchargement du PDF vérifiés depuis la session Chrome (lecture seule).
-- **Pas testé** : la connexion avec de vrais identifiants (à faire par toi), la livraison sur carte eID
-  et les étapes Livraison / Confirmation (la dernière crée une vraie commande facturée).
+## Vérifié sur le vrai portail
+- Connexion, recherche d'employé, ajout au panier (PDF), lecture et suppression de lignes.
+- Validation finale complète : commande réelle passée et livrée (décembre 2026).
+- Commandes E-Ticketing : liste, détail par commande et téléchargement du PDF.
+- La livraison eID est implémentée (champ et validation du n° de registre national) mais aucune commande eID n'a encore été passée.
 
-## Sécurité (POC)
+## Sécurité
 - Mot de passe transmis une fois au portail, jamais stocké ni journalisé ; jeton aléatoire de 256 bits.
 - Sessions en mémoire, expirées après 30 min d'inactivité ; déconnexion du portail à la fermeture.
 - 5 tentatives de connexion / minute / IP ; CORS limité à `APP_ORIGIN` ; corps JSON limité à 50 ko.
@@ -60,9 +58,7 @@ vérifie qu'elles figurent dans la liste autorisée du produit (`$b2bAutocomplet
 ## Limites connues
 - Tout repose sur la structure HTML du portail : un changement de leur côté casse le parseur concerné
   (les tests `npm test` décrivent la structure attendue).
-- On ne sait pas encore si le panier est lié au **compte** ou à la **session** : si c'est à la session,
-  le lien « Ouvrir le panier du portail » ouvrira un panier vide, et il faudra brancher la validation dans le BFF.
-- Suppléments Brussels Airport et livraison eID non gérés.
+- Suppléments Brussels Airport non gérés.
 
 ## Livraison eID
 

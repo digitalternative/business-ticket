@@ -8,13 +8,13 @@ def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 android {
-    namespace = "poc.billetspro.business"
+    namespace = "be.digitalternative.billetspro"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "poc.billetspro.business"
+        applicationId "be.digitalternative.billetspro"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
-        versionName "1.0"
+        versionName "0.1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

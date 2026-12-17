@@ -36,7 +36,6 @@ input, select { font: inherit; color: inherit; }
 }
 .top .title { flex: 1; font-weight: 700; font-size: 18px; text-align: center; }
 .top .back { width: 32px; font-size: 28px; line-height: 1; color: #fff; }
-.poc { font-size: 10px; font-weight: 700; background: rgba(255,255,255,.2); padding: 3px 7px; border-radius: 99px; letter-spacing: .5px; }
 
 main { flex: 1; overflow-y: auto; padding-bottom: 90px; }
 .page { padding: 14px; display: flex; flex-direction: column; gap: 12px; }

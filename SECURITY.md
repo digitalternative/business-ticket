@@ -1,6 +1,6 @@
-# Audit de sécurité — POC « Billets Pro » (app React/Android + BFF Node)
+# Audit de sécurité — Billets Pro (app React/Android + BFF Node)
 
-Date : 15/12/2026. Périmètre : `bff/` (server.js, portal.js), `sncb-poc/` (app web), APK de debug.
+Date : 15/12/2026. Périmètre : `bff/` (server.js, portal.js), `app/` (app web), APK de debug.
 
 ## Corrigé pendant l'audit
 
