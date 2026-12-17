@@ -248,3 +248,10 @@ input.invalid { border-color: #c8492b !important; }
 .account { display: flex; align-items: center; gap: 12px; padding: 4px 0; }
 .account .avatar { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--blue); color: #fff; font-weight: 700; flex: none; }
 .cta.logout { background: #c8492b; }
+
+/* Chargement bloquant (connexion) */
+.blocking { position: absolute; inset: 0; z-index: 60; background: rgba(10,25,45,.55); display: grid; place-items: center; cursor: progress; animation: fade .15s ease-out; }
+.blocking-box { background: #fff; border-radius: 14px; padding: 22px 26px; display: flex; flex-direction: column; align-items: center; gap: 14px; font-weight: 600; color: var(--blue-dark, #0b3d6e); box-shadow: 0 8px 30px rgba(0,0,0,.2); max-width: 260px; text-align: center; }
+.spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--blue-light, #dbe8f6); border-top-color: var(--blue, #1660b0); animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg) } }
+@keyframes fade { from { opacity: 0 } }

@@ -55,16 +55,17 @@ export default function App() {
   const [user, setUser] = useState(() => session.get()?.user || null)
   const [loginFor, setLoginFor] = useState(null) // action à reprendre après connexion
   const [basketCount, setBasketCount] = useState(0)
-  // App Android : identifiants chiffrés déverrouillés par le téléphone au démarrage. null | 'busy' | 'locked'
-  const [lock, setLock] = useState(null)
+  // App Android : identifiants chiffrés déverrouillés par le téléphone au démarrage. voir lock ci-dessous
+  const [lock, setLock] = useState(null) // null | 'unlocking' | 'connecting' | 'locked'
   const unlock = async () => {
-    setLock('busy')
+    setLock('unlocking')
     let c
     try { c = await secureCreds.load('Déverrouiller Billets Pro', 'Connexion au portail SNCB') } catch (e) {
       if (e.code === 'CANCELLED') return setLock('locked')
       setLock(null); flash(e.message); if (e.code !== 'NONE') setLoginFor(() => () => {})
       return
     }
+    setLock('connecting')
     try { const r = await api.login(c.username, c.password); setUser(r.user); setLock(null) } catch (e) {
       setLock('locked')
       flash(e.status === 0 || e.status >= 500 ? 'Portail injoignable : vos billets gardés hors ligne restent disponibles.' : e.message)
@@ -135,7 +136,7 @@ export default function App() {
         <div className="title">{{ home: 'Billets Pro', buy: 'Acheter un billet', basket: 'Panier', tickets: 'Mes billets' }[tab]}</div>
         {user
           ? <button className="user-chip" onClick={() => setAccount(true)} aria-label={`Mon compte (${user.name})`}>{initials(user.name)} ▾</button>
-          : <button className="user-chip" disabled={lock === 'busy'} onClick={openLogin}>{lock === 'busy' ? '…' : lock === 'locked' ? '🔒 Déverrouiller' : 'Connexion'}</button>}
+          : <button className="user-chip" disabled={lock === 'unlocking' || lock === 'connecting'} onClick={openLogin}>{lock === 'unlocking' || lock === 'connecting' ? '…' : lock === 'locked' ? '🔒 Déverrouiller' : 'Connexion'}</button>}
       </header>
 
       <main className={tab === 'buy' ? 'no-nav' : ''}>
@@ -154,6 +155,9 @@ export default function App() {
         <button className="fab" onClick={() => startNew()} aria-label="Acheter"><span>＋</span></button>
         <button className={tab === 'tickets' ? 'on' : ''} onClick={() => setTab('tickets')}><Icon name="ticket" />Billets</button>
       </nav>}
+
+      {lock === 'unlocking' && <Blocking text="Déverrouillage…" />}
+      {lock === 'connecting' && <Blocking text="Connexion au portail SNCB…" />}
 
       {account && user && (
         <div className="sheet-backdrop" onClick={() => setAccount(false)}>
@@ -222,7 +226,8 @@ function Login({ onCancel, onDone }) {
   }
 
   return (
-    <div className="sheet-backdrop" onClick={onCancel}>
+    <div className="sheet-backdrop" onClick={busy ? undefined : onCancel}>
+      {busy && <Blocking text="Connexion au portail SNCB…" />}
       <form className="sheet" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
         <div className="sheet-handle" />
         <div className="search-title">Connexion</div>
@@ -874,6 +879,15 @@ function TicketView({ pdf, onClose }) {
         {showPdf ? <PdfView blob={pdf.blob} /> : <button className="ghost full" onClick={() => setShowPdf(true)}>Voir le billet complet (PDF)</button>}
         <button className="ghost full" onClick={onClose}>Fermer</button>
       </div>
+    </div>
+  )
+}
+
+// Voile de chargement qui bloque toute l'interface (connexion en cours).
+function Blocking({ text }) {
+  return (
+    <div className="blocking" role="alertdialog" aria-busy="true" aria-live="polite" onClick={(e) => e.stopPropagation()}>
+      <div className="blocking-box"><span className="spinner" aria-hidden="true" />{text}</div>
     </div>
   )
 }
