@@ -119,7 +119,8 @@ export default function App() {
   }
 
   // Se déconnecter oublie aussi les identifiants chiffrés de l'app Android.
-  const logout = async () => { await api.logout().catch(() => {}); await secureCreds.clear(); setLock(null); setUser(null); setTab('home') }
+  const [account, setAccount] = useState(false) // feuille « Mon compte »
+  const logout = async () => { setAccount(false); await api.logout().catch(() => {}); await secureCreds.clear(); setLock(null); setUser(null); setTab('home') }
 
   return (
     <div className="app">
@@ -133,7 +134,7 @@ export default function App() {
         )}
         <div className="title">{{ home: 'Billets Pro', buy: 'Acheter un billet', basket: 'Panier', tickets: 'Mes billets' }[tab]}</div>
         {user
-          ? <button className="user-chip" onClick={logout} title="Se déconnecter">{initials(user.name)} ⎋</button>
+          ? <button className="user-chip" onClick={() => setAccount(true)} aria-label={`Mon compte (${user.name})`}>{initials(user.name)} ▾</button>
           : <button className="user-chip" disabled={lock === 'busy'} onClick={openLogin}>{lock === 'busy' ? '…' : lock === 'locked' ? '🔒 Déverrouiller' : 'Connexion'}</button>}
       </header>
 
@@ -153,6 +154,25 @@ export default function App() {
         <button className="fab" onClick={() => startNew()} aria-label="Acheter"><span>＋</span></button>
         <button className={tab === 'tickets' ? 'on' : ''} onClick={() => setTab('tickets')}><Icon name="ticket" />Billets</button>
       </nav>}
+
+      {account && user && (
+        <div className="sheet-backdrop" onClick={() => setAccount(false)}>
+          <div className="sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="sheet-handle" />
+            <div className="account">
+              <span className="avatar">{initials(user.name)}</span>
+              <div>
+                <b>{user.name}</b>
+                {user.organisation && <div className="muted small">{user.organisation}</div>}
+                {session.get()?.login && <div className="muted small">{session.get().login}</div>}
+              </div>
+            </div>
+            <button className="cta big logout" onClick={logout}>Se déconnecter</button>
+            {isNative() && <p className="muted small center">Vos identifiants enregistrés sur ce téléphone seront effacés : il faudra retaper le mot de passe à la prochaine connexion.</p>}
+            <button className="ghost full" onClick={() => setAccount(false)}>Fermer</button>
+          </div>
+        </div>
+      )}
 
       {loginFor && (
         <Login

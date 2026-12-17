@@ -243,3 +243,8 @@ input.invalid { border-color: #c8492b !important; }
 .recent-main { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; padding: 14px 4px 14px 16px; min-width: 0; }
 .recent-del { width: 44px; flex: none; font-size: 22px; line-height: 1; color: var(--muted, #888); border-left: 1px solid var(--line); }
 .recent-del:hover, .recent-del:active { color: #c62828; }
+
+/* Mon compte */
+.account { display: flex; align-items: center; gap: 12px; padding: 4px 0; }
+.account .avatar { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--blue); color: #fff; font-weight: 700; flex: none; }
+.cta.logout { background: #c8492b; }
