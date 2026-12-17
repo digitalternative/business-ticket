@@ -8,6 +8,7 @@ import PdfView from './PdfView.jsx'
 import { secureCreds } from './secureCreds.js'
 import { offline, ticketKey } from './offline.js'
 import { extractBarcode } from './barcode.js'
+import { openPdf } from './pdfOpener.js'
 
 const today = () => new Date().toISOString().slice(0, 10)
 const addDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10) }
@@ -862,8 +863,19 @@ function TicketView({ pdf, onClose }) {
   const t = pdf.ticket
   const [code, setCode] = useState(pdf.code ?? undefined) // undefined = extraction en cours, null = pas de code
   const [showPdf, setShowPdf] = useState(false)
+  const [pdfErr, setPdfErr] = useState('')
+  const native = isNative()
   useEffect(() => { if (pdf.code === undefined) extractBarcode(pdf.blob).then(setCode).catch(() => setCode(null)) }, [pdf])
-  useEffect(() => { if (code === null) setShowPdf(true) }, [code])
+  // Web : sans code lisible, on affiche directement le PDF. Android : le PDF s'ouvre dans l'application PDF du téléphone, à la demande.
+  useEffect(() => { if (code === null && !native) setShowPdf(true) }, [code, native])
+  const openFull = async () => {
+    if (!native) { setShowPdf(true); return }
+    setPdfErr('')
+    const name = t ? `billet-${t.travelDate || ''}-${t.from}-${t.to}-${t.traveller}` : 'billet'
+    try { await openPdf(pdf.blob, name) } catch (e) {
+      setPdfErr(e?.code === 'NO_APP' ? 'Aucune application ne sait ouvrir les PDF sur ce téléphone.' : "Impossible d'ouvrir le PDF.")
+    }
+  }
   return (
     <div className="sheet-backdrop" onClick={onClose}>
       <div className="sheet pdf-sheet" onClick={(e) => e.stopPropagation()}>
@@ -876,7 +888,9 @@ function TicketView({ pdf, onClose }) {
         {code && <div className="aztec"><img src={code} alt="Code du billet à présenter au contrôle" /></div>}
         {code === undefined && <p className="muted center">Lecture du code…</p>}
         {code && <p className="muted small center">À présenter au contrôle. Augmentez la luminosité de l'écran si besoin.</p>}
-        {showPdf ? <PdfView blob={pdf.blob} /> : <button className="ghost full" onClick={() => setShowPdf(true)}>Voir le billet complet (PDF)</button>}
+        {code === null && native && <p className="muted small center">Pas de code lisible dans ce billet : ouvrez le PDF.</p>}
+        {showPdf ? <PdfView blob={pdf.blob} /> : <button className={code === null && native ? 'cta big' : 'ghost full'} onClick={openFull}>Voir le billet complet (PDF)</button>}
+        {pdfErr && <p className="note err">{pdfErr}</p>}
         <button className="ghost full" onClick={onClose}>Fermer</button>
       </div>
     </div>

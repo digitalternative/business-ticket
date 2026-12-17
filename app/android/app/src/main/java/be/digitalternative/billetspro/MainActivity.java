@@ -8,6 +8,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(PdfOpenerPlugin.class); // PDF ouvert par l'application PDF du téléphone
         registerPlugin(SecureCredentialsPlugin.class); // identifiants chiffrés, déverrouillés par le verrouillage du téléphone
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
